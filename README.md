@@ -12,7 +12,7 @@ To find the optimal order and orientations for the boxes, the project implements
 The Genetic Algorithm (GA) mimics the process of natural selection and is built using the DEAP framework. 
 For the encoding process, each individual in the population is represented as a list of two distinct arrays: the first array defines the order of the boxes (a permutation of box indices), and the second array specifies the 3D orientation for each box (an integer between 0 and 5). 
 
-During the selection phase, the algorithm uses Tournament Selection with a tournament size of 3. This means that three individuals are randomly picked from the population, and the one with the highest container fill percentage is selected to become a parent for the next generation. 
+During the selection phase, the algorithm uses Tournament Selection with a tournament size of 3. This means that three individuals are randomly picked from the population, and the one with the highest volume is selected to become a parent for the next generation. 
 
 When creating offspring through crossover, a custom hybrid approach is used. The box order undergoes Partially Matched Crossover (PMX) to ensure valid permutations without missing or duplicate boxes. Simultaneously, the orientations array undergoes Two-Point Crossover to inherit rotation traits from both parents. 
 
