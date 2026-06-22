@@ -76,7 +76,6 @@ def custom_mutation(individual, probability_order=0.05, probability_orientation=
 
 
 def _compute_solution_metrics(individual, container_width, container_height, container_depth, original_boxes):
-    """Calculeaza metrici pentru o solutie: fill%, nr cutii plasate, total cutii."""
     test_container = Container(container_width, container_height, container_depth)
     heuristic = ExtremePointsHeuristic(test_container)
 
@@ -150,7 +149,7 @@ def run_genetic_algorithm(
         toolbox.register("map", executor.map)
 
     stopped_early = False
-    stop_reason = "max_iterations"  # default: am rulat tot bugetul
+    stop_reason = "max_iterations"
     generations_completed = 0
     total_evaluations = 0
 
@@ -232,7 +231,6 @@ def run_genetic_algorithm(
         best_so_far = max(best_so_far, rec["max"])
         fitness_history.append((rec["gen"], best_so_far))
 
-    # calculam metrici pentru cel mai bun individ
     best_metrics = _compute_solution_metrics(
         hall_of_fame[0], container_width, container_height, container_depth, box_list
     )
