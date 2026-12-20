@@ -1,38 +1,77 @@
 # 3D Bin Packing Optimizer
 
-This project is a 3D Bin Packing optimization application designed to solve the complex problem of packing a given set of boxes into a 3D container as efficiently as possible. The primary goal is to maximize the filled volume of the container. The application features a graphical user interface where users can set up container dimensions, generate various types of test data such as unit cubes or realistic mixed sizes, and visually observe the placement evolution in 3D space.
+A desktop app that packs a set of boxes into a 3D container so that as much of its volume as possible is filled. It compares two metaheuristics on the same data, a Genetic Algorithm and Tabu Search, and shows every placement step in 3D.
 
-## Algorithmic Approach
+## Preview
 
-The core packing logic relies on the Extreme Points Heuristic. This constructive algorithm maintains a dynamic list of valid placement coordinates called extreme points. For every box that needs to be packed, the algorithm sorts the available extreme points and attempts to place the box in various allowed orientations. Once a valid position is found without any overlaps or boundary violations, the box is placed, the used extreme point is removed, and new extreme points are generated at the top, right, and front corners of the newly placed box. This approach ensures tight and compact packing within the container.
+![3D Bin Packing preview](media/bin_packing_preview.gif)
 
-To find the optimal order and orientations for the boxes, the project implements two distinct metaheuristic optimization methods. 
+## How It Works
 
-### Genetic Algorithm
-The Genetic Algorithm (GA) mimics the process of natural selection and is built using the DEAP framework. 
-For the encoding process, each individual in the population is represented as a list of two distinct arrays: the first array defines the order of the boxes (a permutation of box indices), and the second array specifies the 3D orientation for each box (an integer between 0 and 5). 
+Both methods rely on the same placement rule, the **Extreme Points heuristic**. The container keeps a list of extreme points, the corners where a box may go next, starting with the origin. Each box is tried at these points from the lowest up, and at each point in every orientation it allows. It is placed at the first point and orientation where it stays inside the container, overlaps nothing and rests on something, either the floor or the box below its center. The point it used is removed, and new ones are added at the right, front and top corners of the box.
 
-During the selection phase, the algorithm uses Tournament Selection with a tournament size of 3. This means that three individuals are randomly picked from the population, and the one with the highest volume is selected to become a parent for the next generation. 
+![Extreme points after six boxes](media/images/extreme_points.png)
 
-When creating offspring through crossover, a custom hybrid approach is used. The box order undergoes Partially Matched Crossover (PMX) to ensure valid permutations without missing or duplicate boxes. Simultaneously, the orientations array undergoes Two-Point Crossover to inherit rotation traits from both parents. 
+*The packing after the first six boxes. The cyan dots are the extreme points the next box can be placed at. The slider below replays the solution one box at a time, so you can see where every point came from.*
 
-The mutation process also operates on two fronts. For the packing sequence, it performs a swap mutation, randomly exchanging the positions of two boxes in the order. For the box orientations, it applies a random resetting mutation, assigning a completely new valid rotation with a given probability. 
+So for a given set of boxes, the packing depends on the order in which they are placed and on which extreme point each one takes. The two methods search that space in different ways. The fitness of a solution is the volume it manages to place.
 
-To guarantee that the most successful packing strategies are never lost due to destructive crossovers or mutations, the algorithm employs an elitism mechanism. Based on an elitism ratio, a specific number of the absolute best individuals (tracked via a Hall of Fame) are cloned directly into the next generation.
+**Genetic Algorithm.** Built with DEAP, each individual holds two arrays: a permutation of the boxes and an orientation from 0 to 5 for each of them. Parents are picked by tournament selection with three contestants. The order is crossed with Partially Matched Crossover, so no box is lost or repeated, and the orientations with Two-Point Crossover. Mutation swaps two boxes in the order and gives random boxes a new orientation. An elitism ratio sets how many of the best individuals found so far (kept in a Hall of Fame) are copied unchanged into the next generation.
 
-### Tabu Search
-The second method is Tabu Search, which operates quite differently. Instead of permuting the order of boxes, it sorts the boxes descending by volume and encodes a solution as an array of extreme point choices. Essentially, for each box, the algorithm decides whether to place it at the first available extreme point, the second, the third, and so on.
+**Tabu Search.** It sorts the boxes from largest to smallest volume and searches over a different choice: for each box, which extreme point to use, the first, the second and so on. A neighbor changes that choice by one for a single box. Each step moves to the best neighbor in a sampled neighborhood, even if it is worse than the current one, which lets the search climb out of local optima. Recent moves go into a fixed-size tabu list and are forbidden for a while, unless one of them would beat the best packing found so far (the aspiration criterion). The search stops after too many iterations without improvement.
 
-The search space is explored by generating local neighbors. A neighbor is created by slightly tweaking the extreme point choice for a specific box (adding or subtracting 1 to the choice index). The algorithm samples a neighborhood of these local changes and evaluates them. It always moves to the best neighbor found, even if its fitness is lower than the current state, which allows it to escape local optima. 
+![Convergence of the two methods on the same data](media/images/comparison.png)
 
-To prevent the algorithm from infinitely looping back to recently visited states, it utilizes a Tabu List—a short-term memory implemented as a queue with a fixed capacity. Any move (like changing the choice index of a specific box) is recorded in this list and forbidden for a set number of iterations. However, Tabu Search implements an aspiration criterion: if a tabu move leads to a solution that is strictly better than the absolute best packing found so far, the tabu restriction is ignored and the move is accepted. The algorithm stops early if it encounters prolonged stagnation without any improvement.
+*Both methods on the same 40 boxes in a 10×10×10 container. The x axis counts fitness evaluations rather than iterations, so the two are compared on the work they did. Here Tabu Search reaches its best packing within about 100 evaluations, while the Genetic Algorithm keeps going and ends higher: 91.6% of the volume against 89.2%.*
 
-## Technologies Used
+## Key Features
 
-The entire project is developed in Python, relying on a few key libraries to deliver both functionality and user experience. 
+* Four kinds of test data: unit cubes, equal cubes, a container cut into random pieces that fit exactly, and realistic mixed boxes;
+* Genetic Algorithm and Tabu Search, each with its own settings (population, generations, crossover, mutation and elitism; iterations, stagnation limit and tabu list size);
+* 3D view of the result that can be rotated with the mouse;
+* A slider that replays the packing box by box, with the extreme points shown;
+* A comparison window with the convergence of both methods and their fill, placed boxes, evaluations and run time;
+* Test data saved to `last_test_data.json`, so both methods run on exactly the same boxes.
 
-The graphical interface is built using CustomTkinter, a library that provides a modern, sleek appearance with built-in dark mode and custom theming capabilities, making the application visually appealing and easy to navigate.
+## Tech Stack
 
-For the visual representation of the packing process, the project utilizes Matplotlib. By leveraging its 3D plotting toolkit, the application can draw complex polygons in a 3D space, color-code the boxes, and update the view dynamically. This allows the user to interactively inspect the container from different angles and watch the placement evolution step by step.
+* Language: Python
+* Interface: CustomTkinter
+* 3D view and charts: Matplotlib
+* Genetic Algorithm: DEAP
+* Numerics: NumPy
 
-Finally, NumPy is employed behind the scenes to efficiently handle the numerical operations, array manipulations, and coordinates management required by the heavy calculations of the metaheuristic algorithms and the 3D rendering engine.
+## How To Run The Application
+
+### Prerequisites
+
+- Python 3.12 or newer
+
+### Installation
+
+1. Clone the repository
+```bash
+git clone https://github.com/Andreiser12/3DBinPacking.git
+cd 3DBinPacking
+```
+2. Create and activate a virtual environment
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+3. Install the dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Running the app
+
+```bash
+python 3DBinPacking/app.py
+```
+
+Pick a test type and the number of boxes, click **Generate Test Data**, choose a method and press **START**. After running both methods on the same data, **Show Comparison** opens the side-by-side view.
+
+## Project Background
+
+This application was developed by [Spătaru Răzvan-Gabriel](https://github.com/RazvanSpataru05) and [Șerbănescu Andrei](https://github.com/Andreiser12) as the project for **Automata, Computability and Complexity (ACC)**, a 2nd year, 2nd semester course at **Transilvania University of Brașov (UNITBV)**.
