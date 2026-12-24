@@ -75,3 +75,5 @@ Pick a test type and the number of boxes, click **Generate Test Data**, choose a
 ## Project Background
 
 This application was developed by [Spătaru Răzvan-Gabriel](https://github.com/RazvanSpataru05) and [Șerbănescu Andrei](https://github.com/Andreiser12) as the project for **Automata, Computability and Complexity (ACC)**, a 2nd year, 2nd semester course at **Transilvania University of Brașov (UNITBV)**.
+
+The project is licensed under the [MIT License](LICENSE).
